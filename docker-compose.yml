@@ -1,0 +1,17 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: biblioteca-db
+    environment:
+      POSTGRES_DB: biblioteca
+      POSTGRES_USER: biblioteca
+      POSTGRES_PASSWORD: biblioteca123
+    ports:
+      - "5432:5432"
+    volumes:
+      - biblioteca-data:/var/lib/postgresql/data
+      # executa o schema na primeira vez que o banco é criado
+      - ./docs/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+
+volumes:
+  biblioteca-data:
