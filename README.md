@@ -122,3 +122,42 @@ psql -h localhost -U biblioteca -d biblioteca -f docs/schema.sql
 ```
 
 Dados de exemplo: `docs/dados-exemplo.sql`. Consultas para demonstração: `docs/consultas.sql`.
+
+## Arquitetura em camadas
+
+```
+Navegador (HTML + JS)  →  Controller  →  Service  →  Repository  →  PostgreSQL
+                              ↕ DTO / Mapper            ↕ Entity
+```
+
+| Camada | Pacote | Responsabilidade |
+|---|---|---|
+| Front-end | `resources/static` | Telas em HTML, CSS e JavaScript puro, que consomem a API com `fetch` |
+| Controller | `controller` | Recebe as requisições HTTP e devolve JSON |
+| DTO | `dto` | Objetos de entrada e saída da API (com validação), separados das entidades |
+| Mapper | `mapper` | Converte Entity ⇄ DTO |
+| Service | `service` | Regras de negócio (empréstimo, devolução, multa) |
+| Repository | `repository` | Acesso ao banco com Spring Data JPA |
+| Model | `model` | Entidades `@Entity` mapeadas para as tabelas |
+| Exception | `exception` | Erros de negócio e tratamento global (`GlobalExceptionHandler`) |
+
+## API REST
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET/POST | `/categorias` | Lista / cadastra categorias |
+| PUT/DELETE | `/categorias/{id}` | Atualiza / exclui |
+| GET | `/livros` | Lista (`?titulo=` busca, `?disponiveis=true` filtra) |
+| POST | `/livros` | Cadastra livro |
+| GET/PUT/DELETE | `/livros/{id}` | Busca / atualiza / exclui |
+| GET/POST | `/pessoas` | Lista / cadastra aluno ou professor |
+| GET/PUT/DELETE | `/pessoas/{id}` | Busca / atualiza / exclui |
+| GET | `/emprestimos` | Lista (`?abertos=true` só os não devolvidos) |
+| POST | `/emprestimos` | Registra empréstimo `{"livroId":1,"pessoaId":1}` |
+| POST | `/emprestimos/{id}/devolucao` | Registra devolução e calcula a multa |
+
+Códigos de erro: `400` dados inválidos, `404` não encontrado, `409` valor duplicado ou registro em uso, `422` regra de negócio violada.
+
+## Front-end
+
+Com o app rodando, acesse **http://localhost:8080**. A página tem quatro abas: Empréstimos, Livros, Alunos e professores e Categorias, com cadastro, edição, exclusão, busca, devolução e exibição da multa.
